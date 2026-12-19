@@ -53,8 +53,8 @@ Python is not required for the normal install.
 
 The default install does not use Python, `pip`, or a terminal.
 
-1. Open the [latest GitHub Release](https://github.com/bookmole511/change-default-audio/releases/latest).
-2. Download `WindowsAudioDeviceSwitcher-Setup.exe`.
+1. Open the [GitHub Releases page](https://github.com/bookmole511/change-default-audio/releases).
+2. Download [`WindowsAudioDeviceSwitcher-Setup.exe`](https://github.com/bookmole511/change-default-audio/releases/download/v1.1.0/WindowsAudioDeviceSwitcher-Setup.exe).
 3. Double-click the installer and finish the setup wizard.
 4. Start **Windows Audio Device Switcher** from the Start Menu.
 
@@ -70,11 +70,9 @@ Windows SmartScreen may warn that the app is unsigned. Choose **More info**, the
 
 If you prefer not to run an installer:
 
-1. Download `WindowsAudioDeviceSwitcher-portable.zip` from the same release.
+1. Download [`WindowsAudioDeviceSwitcher-portable.zip`](https://github.com/bookmole511/change-default-audio/releases/download/v1.1.0/WindowsAudioDeviceSwitcher-portable.zip) from the same [Releases page](https://github.com/bookmole511/change-default-audio/releases).
 2. Extract the ZIP to a folder you can write to.
 3. Double-click `WindowsAudioDeviceSwitcher.exe`.
-
-This repository does not currently have a published release. Until the first version tag is pushed, download the same installer and ZIP from the latest successful **Build Windows installer** GitHub Actions run, artifact name `WindowsAudioDeviceSwitcher-windows`.
 
 ## Run From Source
 
@@ -165,7 +163,7 @@ Maintainers can build the installer on Windows. Install [Inno Setup 6](https://j
 
 That script installs the Python build dependencies, creates the no-Python executable, writes `dist\WindowsAudioDeviceSwitcher-portable.zip`, and builds `installer\Output\WindowsAudioDeviceSwitcher-Setup.exe`.
 
-Pushing a version tag such as `v1.1.0` runs the same build in GitHub Actions and attaches both files to a GitHub Release.
+Published downloads are on the [GitHub Releases page](https://github.com/bookmole511/change-default-audio/releases). Pushing a version tag such as `v1.1.0` can rebuild and attach both files to a GitHub Release.
 
 Optional: bundle `SoundVolumeView.exe` by placing it next to the built executable after the build.
 
