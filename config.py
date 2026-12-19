@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import sys
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -18,11 +19,73 @@ else:  # pragma: no cover - app is Windows-only, this keeps imports safe.
 
 
 APP_DIR = Path(__file__).resolve().parent
-CONFIG_PATH = APP_DIR / "config.json"
-LOG_PATH = APP_DIR / "audio_switcher.log"
 STARTUP_REG_PATH = r"Software\Microsoft\Windows\CurrentVersion\Run"
 STARTUP_REG_NAME = "WindowsAudioDeviceSwitcher"
+APP_DATA_DIR_NAME = "WindowsAudioDeviceSwitcher"
 BUILT_EXE_PATH = APP_DIR / "dist" / "WindowsAudioDeviceSwitcher" / "WindowsAudioDeviceSwitcher.exe"
+
+
+def is_frozen() -> bool:
+    return bool(getattr(sys, "frozen", False))
+
+
+def executable_dir() -> Path:
+    """Return the folder that contains the running app or source files."""
+
+    if is_frozen():
+        return Path(sys.executable).resolve().parent
+    return APP_DIR
+
+
+def user_data_dir() -> Path:
+    local_app_data = os.environ.get("LOCALAPPDATA")
+    if local_app_data:
+        return Path(local_app_data) / APP_DATA_DIR_NAME
+    return Path.home() / APP_DATA_DIR_NAME
+
+
+def directory_is_writable(path: Path) -> bool:
+    try:
+        path.mkdir(parents=True, exist_ok=True)
+        probe = path / ".write_test"
+        probe.write_text("ok", encoding="utf-8")
+        probe.unlink()
+        return True
+    except OSError:
+        return False
+
+
+def resolve_data_dir(
+    *,
+    frozen: bool | None = None,
+    exe_dir: Path | None = None,
+    source_dir: Path | None = None,
+    fallback_dir: Path | None = None,
+) -> Path:
+    """Choose a writable folder for config.json and logs.
+
+    Source checkouts keep files next to the project. Installed or portable
+    builds write next to the executable when that folder is writable, and
+    otherwise use the per-user AppData folder.
+    """
+
+    frozen = is_frozen() if frozen is None else frozen
+    source_dir = APP_DIR if source_dir is None else source_dir
+    if not frozen:
+        return source_dir
+
+    exe_dir = executable_dir() if exe_dir is None else exe_dir
+    if directory_is_writable(exe_dir):
+        return exe_dir
+
+    fallback_dir = user_data_dir() if fallback_dir is None else fallback_dir
+    fallback_dir.mkdir(parents=True, exist_ok=True)
+    return fallback_dir
+
+
+DATA_DIR = resolve_data_dir()
+CONFIG_PATH = DATA_DIR / "config.json"
+LOG_PATH = DATA_DIR / "audio_switcher.log"
 
 
 @dataclass(slots=True)

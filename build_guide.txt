@@ -1,13 +1,36 @@
-빌드
-cd D:\projects\change-default-audio
-.\.venv\Scripts\activate
-pyinstaller --noconfirm WindowsAudioDeviceSwitcher.spec
+일반 사용자 설치 (Python 불필요)
+1. https://github.com/bookmole511/change-default-audio/releases/latest 에서
+   WindowsAudioDeviceSwitcher-Setup.exe 를 받습니다.
+2. 설치 파일을 더블클릭하고 안내를 따라 설치합니다.
+3. 시작 메뉴에서 Windows Audio Device Switcher 를 실행합니다.
 
-실행
+관리자 권한은 필요 없습니다. 설치 위치:
+%LOCALAPPDATA%\WindowsAudioDeviceSwitcher
+
+포터블 사용
+WindowsAudioDeviceSwitcher-portable.zip 을 쓰기 가능한 폴더에 푼 뒤
+WindowsAudioDeviceSwitcher.exe 를 더블클릭합니다.
+
+Windows 설치 파일 빌드
+cd D:\projects\change-default-audio
+.\scripts\build_windows.ps1
+
+빌드 결과
+.\installer\Output\WindowsAudioDeviceSwitcher-Setup.exe
+.\dist\WindowsAudioDeviceSwitcher-portable.zip
+.\dist\WindowsAudioDeviceSwitcher\WindowsAudioDeviceSwitcher.exe
+
+빌드된 실행 파일 직접 실행
 .\dist\WindowsAudioDeviceSwitcher\WindowsAudioDeviceSwitcher.exe
 
 명령어로 시작프로그램 등록
-"D:\projects\change-default-audio\dist\WindowsAudioDeviceSwitcher\WindowsAudioDeviceSwitcher.exe" --minimized
+"%LOCALAPPDATA%\WindowsAudioDeviceSwitcher\WindowsAudioDeviceSwitcher.exe" --minimized
 
 시작프로그램 등록확인
 Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run" | Select-Object WindowsAudioDeviceSwitcher
+
+소스에서 실행 (개발용)
+py -m venv .venv
+.\.venv\Scripts\activate
+pip install -r requirements.txt
+py main.py
