@@ -1,82 +1,78 @@
 # Windows Audio Device Switcher
 
-A standalone Windows desktop app for switching default playback and recording audio devices.
+Switch your Windows playback device without opening Sound settings. The app can change the default output and the communications output together, including with **Ctrl+Alt+A**.
 
-**Motivation**
+Python is not required.
 
-I frequently switch between multiple audio devices (headsets, earphones, speakers, etc.) and found it inconvenient to change the default devices in Discord and other applications every time. This tool was created to make switching default playback and recording devices quick and seamless.
+## Download
 
-## Features
+Open the [Releases page](https://github.com/bookmole511/change-default-audio/releases) and choose one of these files:
 
-- Playback and Recording tabs
-- Set a device as:
-  - Default
-  - Communications
-  - Both
-- Global keyboard shortcut `Ctrl+Alt+A` cycles the playback output
-  - Works while the controller is hidden in the tray
-  - Always sets **Default and Communications together** (`Both`)
-  - Cycles saved playback devices when any are registered; otherwise cycles active playback devices
-  - Can be turned off with the `단축키로 출력 전환` checkbox
-  - The shortcut can be changed in `config.json` with `hotkey` (for example `"ctrl+alt+a"`)
-- Saved/preferred device system
-- First launch automatically shows all devices when no saved devices exist
-- `장비 등록` / `장비 스위칭` mode per tab
-- In `장비 등록` mode:
-  - The right column shows `Saved`
-  - Double-click toggles whether a device is saved
-  - Saved devices are shown as `✓ Saved`
-- In `장비 스위칭` mode:
-  - The right column shows the current role
-  - Double-click sets `Both`
-  - On the Playback tab, `Ctrl+Alt+A` also sets the next device as `Both`
-- System tray menu:
-  - `Open Controller`
-  - `Both`
-  - `Communication`
-  - `Default`
-  - `Exit`
-- Closing the controller window hides it instead of exiting the app
-- Tray `Exit` fully quits the app
-- Optional Windows startup registration
-- Korean device names and Korean UI status messages
-- Windows 10 / 11 support without administrator rights where possible
+- [WindowsAudioDeviceSwitcher-Setup.exe](https://github.com/bookmole511/change-default-audio/releases/download/v1.1.0/WindowsAudioDeviceSwitcher-Setup.exe) — recommended installer
+- [WindowsAudioDeviceSwitcher-portable.zip](https://github.com/bookmole511/change-default-audio/releases/download/v1.1.0/WindowsAudioDeviceSwitcher-portable.zip) — no installer
 
-## Requirements
+Needs Windows 10 or Windows 11.
 
-- Windows 10 or Windows 11
-- Audio devices supported by Windows Core Audio
+Windows SmartScreen may say the app is unrecognized because it is unsigned. Click **More info**, then **Run anyway**.
 
-Python is not required for the normal install.
+## Install with Setup.exe
 
-## Install
+1. Download `WindowsAudioDeviceSwitcher-Setup.exe`.
+2. Double-click the file and finish the setup wizard.
+3. Open **Windows Audio Device Switcher** from the Start Menu.
 
-The default install does not use Python, `pip`, or a terminal.
-
-1. Open the [GitHub Releases page](https://github.com/bookmole511/change-default-audio/releases).
-2. Download [`WindowsAudioDeviceSwitcher-Setup.exe`](https://github.com/bookmole511/change-default-audio/releases/download/v1.1.0/WindowsAudioDeviceSwitcher-Setup.exe).
-3. Double-click the installer and finish the setup wizard.
-4. Start **Windows Audio Device Switcher** from the Start Menu.
-
-The installer does not need administrator rights. It installs for the current user under:
+Administrator rights are not required. The app installs for the current user in:
 
 ```text
 %LOCALAPPDATA%\WindowsAudioDeviceSwitcher
 ```
 
-Windows SmartScreen may warn that the app is unsigned. Choose **More info**, then **Run anyway**.
+## Use the portable ZIP
 
-### Portable ZIP
-
-If you prefer not to run an installer:
-
-1. Download [`WindowsAudioDeviceSwitcher-portable.zip`](https://github.com/bookmole511/change-default-audio/releases/download/v1.1.0/WindowsAudioDeviceSwitcher-portable.zip) from the same [Releases page](https://github.com/bookmole511/change-default-audio/releases).
-2. Extract the ZIP to a folder you can write to.
+1. Download `WindowsAudioDeviceSwitcher-portable.zip`.
+2. Extract it to a folder you can write to, such as Documents.
 3. Double-click `WindowsAudioDeviceSwitcher.exe`.
 
-## Run From Source
+Keep the extracted folder together. The `.exe` needs the other files next to it.
 
-This path is optional and intended for development.
+## Switch audio with Ctrl+Alt+A
+
+After the app is running, press **Ctrl+Alt+A** to move to the next playback device.
+
+That shortcut always sets the same device as both:
+
+- the Windows default playback device
+- the communications playback device used by apps such as Discord
+
+The shortcut works even if the window is closed to the tray.
+
+To choose which devices the shortcut cycles through:
+
+1. Open the controller from the tray icon.
+2. On the **Playback** tab, switch to `장비 등록`.
+3. Double-click each device you want to use. Saved devices show `✓ Saved`.
+4. Switch back to `장비 스위칭`.
+
+If no playback devices are saved, the shortcut cycles through the devices currently connected.
+
+Turn the shortcut off with the `단축키로 출력 전환` checkbox.
+
+## Everyday use
+
+- Closing the window hides the app. It keeps running in the tray.
+- Use the tray icon to open the controller, pick a device, or choose **Exit**.
+- Check `Windows 시작 시 자동 실행` if you want the app to start with Windows.
+- On first launch, double-click devices to save the ones you actually use.
+
+You can still set a selected device as Default, Communications, or Both from the window. Double-clicking a saved device sets Both.
+
+## For developers
+
+These steps are only needed if you want to run or build from source.
+
+### Run from source
+
+Python 3.10+ is required for this path.
 
 ```powershell
 py -m venv .venv
@@ -85,112 +81,22 @@ pip install -r requirements.txt
 py main.py
 ```
 
-Python 3.10+ is required only for this source path.
+### Build the installer
 
-## Keyboard Shortcut
-
-The default shortcut is:
-
-```text
-Ctrl+Alt+A
-```
-
-Pressing it switches the audio **output** location. The selected playback device is applied as both:
-
-- Default playback device
-- Communications playback device
-
-That keeps Discord and other voice apps on the same output as Windows default playback.
-
-The shortcut is global, so it still works when the controller window is hidden. If saved playback devices exist, the shortcut cycles those devices in saved order. If none are saved, it cycles the currently active playback devices.
-
-Use the `단축키로 출력 전환` checkbox to enable or disable the shortcut. To use a different combination, edit `config.json`:
-
-```json
-{
-  "hotkey_enabled": true,
-  "hotkey": "ctrl+alt+a"
-}
-```
-
-Supported modifiers are `ctrl`, `alt`, `shift`, and `win`. The key can be a letter, digit, or `f1`–`f12`.
-
-## Startup Behavior
-
-The app has a `Windows 시작 시 자동 실행` checkbox.
-
-When enabled, the app registers itself in:
-
-```text
-HKCU\Software\Microsoft\Windows\CurrentVersion\Run
-```
-
-Startup launches the app with:
-
-```text
---minimized
-```
-
-That means:
-
-- Normal launch: controller window opens and tray icon stays active
-- Windows startup launch: controller window stays hidden and only the tray icon appears
-- Window close button: hides the controller
-- Tray `Open Controller`: shows the controller again
-- Tray `Exit`: fully exits
-
-## SoundVolumeView Fallback
-
-The primary switching path uses `pycaw` and `comtypes`.
-
-`SoundVolumeView.exe` is optional. The app can run without it if direct COM switching works on your system.
-
-To enable fallback switching:
-
-1. Download `SoundVolumeView.exe` from NirSoft.
-2. Place `SoundVolumeView.exe` next to `main.py`, the portable `.exe`, or the installed `WindowsAudioDeviceSwitcher.exe`.
-3. Run the app normally.
-
-`SoundVolumeView.exe` is ignored by git because it is a third-party binary.
-
-## Build The Windows Installer
-
-Maintainers can build the installer on Windows. Install [Inno Setup 6](https://jrsoftware.org/isinfo.php), then run:
+On Windows, install [Inno Setup 6](https://jrsoftware.org/isinfo.php), then run:
 
 ```powershell
 .\scripts\build_windows.ps1
 ```
 
-That script installs the Python build dependencies, creates the no-Python executable, writes `dist\WindowsAudioDeviceSwitcher-portable.zip`, and builds `installer\Output\WindowsAudioDeviceSwitcher-Setup.exe`.
+The script writes:
 
-Published downloads are on the [GitHub Releases page](https://github.com/bookmole511/change-default-audio/releases). Pushing a version tag such as `v1.1.0` can rebuild and attach both files to a GitHub Release.
+- `installer\Output\WindowsAudioDeviceSwitcher-Setup.exe`
+- `dist\WindowsAudioDeviceSwitcher-portable.zip`
 
-Optional: bundle `SoundVolumeView.exe` by placing it next to the built executable after the build.
+### Optional SoundVolumeView fallback
 
-## Files
-
-- `main.py` - application entry point
-- `ui.py` - CustomTkinter/Tkinter UI and tray menu
-- `device_manager.py` - Windows audio device enumeration and switching
-- `config.py` - config, preferred-device persistence, and startup registration
-- `hotkey.py` - global keyboard shortcut registration
-- `output_cycle.py` - next playback device selection for the shortcut
-- `WindowsAudioDeviceSwitcher.spec` - PyInstaller build for the no-Python executable
-- `installer/WindowsAudioDeviceSwitcher.iss` - double-click Windows installer
-- `scripts/build_windows.ps1` - Windows build script for the installer and portable ZIP
-- `requirements.txt` - Python dependencies
-
-## Local Files
-
-The following files are local runtime/build artifacts and are ignored by git:
-
-- `.venv/`
-- `config.json`
-- `audio_switcher.log`
-- `SoundVolumeView.exe`
-- `build/`
-- `dist/`
-- `installer/Output/`
+The app normally switches devices directly. If that fails on your PC, download `SoundVolumeView.exe` from NirSoft and place it next to the installed or portable `.exe`.
 
 ## License
 
