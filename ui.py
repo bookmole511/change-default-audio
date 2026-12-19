@@ -33,6 +33,7 @@ from config import (
     upsert_preferred_device,
 )
 from device_manager import AudioDevice, AudioDeviceManager, DeviceKind
+from hotkey import GlobalHotkey, format_hotkey
 
 
 LOGGER = logging.getLogger(__name__)
@@ -59,7 +60,9 @@ REGISTER_MODE_LABEL = "장비 등록"
 SWITCH_MODE_LABEL = "장비 스위칭"
 REGISTER_MODE_DESCRIPTION = "더블클릭하여 사용할 장치로 등록할 수 있습니다. 등록된 장치는 스위칭 모드에서 설정해주세요."
 SWITCH_MODE_DESCRIPTION = "더블클릭하여 Both로 설정할 수 있습니다."
+PLAYBACK_SWITCH_MODE_DESCRIPTION = "더블클릭 또는 단축키로 기본 출력과 통신 출력을 함께 전환합니다."
 FIRST_TIME_HELP = "등록하고 싶은 장치를 더블클릭하여 장비로 등록하세요."
+HOTKEY_LABEL = "단축키로 출력 전환"
 
 
 class AudioSwitcherApp:
@@ -90,6 +93,7 @@ class AudioSwitcherApp:
         self.treeviews: dict[DeviceKind, ttk.Treeview] = {}
         self.missing_warned: set[str] = set()
         self.tray_icon: pystray.Icon | None = None if pystray else None
+        self.global_hotkey: GlobalHotkey | None = None
 
         if ctk:
             ctk.set_appearance_mode("dark")
@@ -111,6 +115,8 @@ class AudioSwitcherApp:
 
         self.status_var = tk.StringVar(value="Ready")
         self.startup_var = tk.BooleanVar(value=self.config.start_with_windows)
+        self.hotkey_var = tk.BooleanVar(value=self.config.hotkey_enabled)
+        self.hotkey_label_var = tk.StringVar(value=self._hotkey_status_text())
         self.show_all_vars: dict[DeviceKind, tk.BooleanVar] = {
             DeviceKind.PLAYBACK: tk.BooleanVar(value=not has_preferred_devices(self.config, DeviceKind.PLAYBACK.value)),
             DeviceKind.RECORDING: tk.BooleanVar(value=not has_preferred_devices(self.config, DeviceKind.RECORDING.value)),
@@ -121,6 +127,7 @@ class AudioSwitcherApp:
         self.refresh_all()
         self._start_tray_icon()
         self._start_ipc_server()
+        self._apply_hotkey_preference()
 
     def run(self) -> None:
         self.root.mainloop()
@@ -177,6 +184,15 @@ class AudioSwitcherApp:
             variable=self.startup_var,
             command=self._on_startup_changed,
         ).grid(row=0, column=1, padx=12, pady=8)
+        ctk.CTkLabel(footer, textvariable=self.hotkey_label_var, anchor="w", text_color="#AAB2BD").grid(
+            row=1, column=0, padx=12, pady=(0, 8), sticky="ew"
+        )
+        ctk.CTkCheckBox(
+            footer,
+            text=HOTKEY_LABEL,
+            variable=self.hotkey_var,
+            command=self._on_hotkey_changed,
+        ).grid(row=1, column=1, padx=12, pady=(0, 8))
 
     def _build_tk_ui(self) -> None:
         self.root.grid_columnconfigure(0, weight=1)
@@ -189,8 +205,18 @@ class AudioSwitcherApp:
             self._build_device_tab(frame, kind)
         footer = tk.Frame(self.root)
         footer.grid(row=1, column=0, sticky="ew")
-        tk.Label(footer, textvariable=self.status_var, anchor="w").pack(side="left", fill="x", expand=True, padx=8, pady=6)
-        tk.Checkbutton(footer, text=STARTUP_LABEL, variable=self.startup_var, command=self._on_startup_changed).pack(
+        status_row = tk.Frame(footer)
+        status_row.pack(fill="x")
+        tk.Label(status_row, textvariable=self.status_var, anchor="w").pack(side="left", fill="x", expand=True, padx=8, pady=6)
+        tk.Checkbutton(status_row, text=STARTUP_LABEL, variable=self.startup_var, command=self._on_startup_changed).pack(
+            side="right", padx=8
+        )
+        hotkey_row = tk.Frame(footer)
+        hotkey_row.pack(fill="x")
+        tk.Label(hotkey_row, textvariable=self.hotkey_label_var, anchor="w", fg="#666666").pack(
+            side="left", fill="x", expand=True, padx=8, pady=(0, 6)
+        )
+        tk.Checkbutton(hotkey_row, text=HOTKEY_LABEL, variable=self.hotkey_var, command=self._on_hotkey_changed).pack(
             side="right", padx=8
         )
 
@@ -332,6 +358,8 @@ class AudioSwitcherApp:
     def _mode_description(self, kind: DeviceKind) -> str:
         if self.show_all_vars[kind].get():
             return FIRST_TIME_HELP if not has_preferred_devices(self.config, kind.value) else REGISTER_MODE_DESCRIPTION
+        if kind is DeviceKind.PLAYBACK:
+            return PLAYBACK_SWITCH_MODE_DESCRIPTION
         return SWITCH_MODE_DESCRIPTION
 
     def _warn_missing_devices(self, kind: DeviceKind) -> None:
@@ -461,6 +489,66 @@ class AudioSwitcherApp:
         except Exception:
             LOGGER.exception("Failed to apply startup preference")
             self._set_status("시작 프로그램 등록에 실패했습니다.")
+
+    def _hotkey_status_text(self) -> str:
+        label = format_hotkey(self.config.hotkey)
+        if self.config.hotkey_enabled:
+            return f"단축키: {label}  (기본 출력 + 통신 출력 함께 전환)"
+        return f"단축키: {label}  (꺼짐)"
+
+    def _apply_hotkey_preference(self) -> None:
+        self.hotkey_label_var.set(self._hotkey_status_text())
+        if self.config.hotkey_enabled:
+            self._start_hotkey()
+        else:
+            self._stop_hotkey()
+
+    def _start_hotkey(self) -> None:
+        self._stop_hotkey()
+        try:
+            hotkey = GlobalHotkey(self.config.hotkey, lambda: self.root.after(0, self._cycle_playback_output))
+            hotkey.start()
+            self.global_hotkey = hotkey
+            self.hotkey_label_var.set(self._hotkey_status_text())
+        except Exception as exc:
+            LOGGER.exception("Failed to register output hotkey")
+            self.global_hotkey = None
+            self._set_status(f"단축키 등록 오류: {exc}")
+
+    def _stop_hotkey(self) -> None:
+        if self.global_hotkey is None:
+            return
+        try:
+            self.global_hotkey.stop()
+        except Exception:
+            LOGGER.exception("Failed to unregister output hotkey")
+        self.global_hotkey = None
+
+    def _on_hotkey_changed(self) -> None:
+        enabled = bool(self.hotkey_var.get())
+        self.config.hotkey_enabled = enabled
+        save_config(self.config)
+        self._apply_hotkey_preference()
+        if enabled and self.global_hotkey is None:
+            self.hotkey_var.set(False)
+            self.config.hotkey_enabled = False
+            save_config(self.config)
+            self.hotkey_label_var.set(self._hotkey_status_text())
+            return
+        self._set_status(
+            f"출력 전환 단축키를 켰습니다: {format_hotkey(self.config.hotkey)}"
+            if enabled
+            else "출력 전환 단축키를 껐습니다."
+        )
+
+    def _cycle_playback_output(self) -> None:
+        try:
+            device = self.manager.cycle_playback_output()
+            self.refresh(DeviceKind.PLAYBACK)
+            self._set_status(f"출력 전환: {device.name} (Default + Communications)")
+        except Exception as exc:
+            LOGGER.exception("Failed to cycle playback output")
+            self._set_status(f"오류: {exc}")
 
     def _on_startup_changed(self) -> None:
         enabled = bool(self.startup_var.get())
@@ -612,6 +700,7 @@ class AudioSwitcherApp:
         self._set_status("컨트롤러 창이 숨겨졌습니다. 트레이에서 다시 열 수 있습니다.")
 
     def exit_application(self) -> None:
+        self._stop_hotkey()
         self.ipc_running = False
         if self.ipc_socket is not None:
             try:
