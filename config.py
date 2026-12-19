@@ -9,6 +9,8 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
+from hotkey import DEFAULT_HOTKEY, normalize_hotkey, parse_hotkey
+
 if sys.platform == "win32":
     import winreg
 else:  # pragma: no cover - app is Windows-only, this keeps imports safe.
@@ -46,6 +48,8 @@ class AppConfig:
     preferred_playback: list[PreferredDevice] = field(default_factory=list)
     preferred_recording: list[PreferredDevice] = field(default_factory=list)
     sound_volume_view_path: str = "SoundVolumeView.exe"
+    hotkey_enabled: bool = True
+    hotkey: str = DEFAULT_HOTKEY
 
 
 def setup_logging() -> None:
@@ -80,6 +84,16 @@ def _coerce_preferred(value: Any) -> PreferredDevice | None:
     return None
 
 
+def _coerce_hotkey(value: Any) -> str:
+    spec = normalize_hotkey(str(value or DEFAULT_HOTKEY))
+    try:
+        parse_hotkey(spec)
+    except ValueError:
+        logging.warning("Invalid hotkey %r; using default %s", value, DEFAULT_HOTKEY)
+        return DEFAULT_HOTKEY
+    return spec
+
+
 def _coerce_preferred_list(value: Any) -> list[PreferredDevice]:
     if not isinstance(value, list):
         return []
@@ -108,6 +122,8 @@ def load_config() -> AppConfig:
             preferred_playback=_coerce_preferred_list(raw.get("preferred_playback", [])),
             preferred_recording=_coerce_preferred_list(raw.get("preferred_recording", [])),
             sound_volume_view_path=str(raw.get("sound_volume_view_path", "SoundVolumeView.exe")),
+            hotkey_enabled=bool(raw.get("hotkey_enabled", True)),
+            hotkey=_coerce_hotkey(raw.get("hotkey", DEFAULT_HOTKEY)),
         )
         return config
     except Exception:

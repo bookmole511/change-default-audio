@@ -22,6 +22,7 @@ from comtypes import CLSCTX_ALL, COMMETHOD, GUID, HRESULT, IUnknown
 from comtypes.client import CreateObject
 
 from config import AppConfig, is_preferred_device, preferred_devices, remove_preferred_device, upsert_preferred_device
+from output_cycle import next_output_device
 
 try:
     from pycaw.constants import CLSID_MMDeviceEnumerator
@@ -221,6 +222,38 @@ class AudioDeviceManager:
 
         self._reject_missing(device)
         self._set_roles(device, [AudioRole.CONSOLE, AudioRole.MULTIMEDIA, AudioRole.COMMUNICATIONS])
+
+    def cycle_playback_output(self) -> AudioDevice:
+        """Move playback to the next output and set Default plus Communications together.
+
+        Saved playback devices are used when any exist. Otherwise every active
+        playback endpoint is included. The chosen device always receives both
+        the default roles and the communications role.
+        """
+
+        self._ensure_windows()
+        if self.config is not None and preferred_devices(self.config, DeviceKind.PLAYBACK.value):
+            devices = self.get_preferred_devices(DeviceKind.PLAYBACK)
+        else:
+            devices = self.get_all_devices(DeviceKind.PLAYBACK)
+
+        target = next_output_device(devices)
+        if target is None:
+            raise RuntimeError("전환할 재생 장치가 없습니다.")
+
+        already_both = target.is_default and target.is_communications
+        connected_count = sum(1 for device in devices if not device.is_missing)
+        if connected_count == 1 and already_both:
+            raise RuntimeError("전환할 다른 재생 장치가 없습니다.")
+
+        self.set_both(target)
+        return AudioDevice(
+            id=target.id,
+            name=target.name,
+            kind=target.kind,
+            is_default=True,
+            is_communications=True,
+        )
 
     def _set_roles(self, device: AudioDevice, roles: Iterable[AudioRole]) -> None:
         role_list = list(roles)

@@ -13,6 +13,12 @@ I frequently switch between multiple audio devices (headsets, earphones, speaker
   - Default
   - Communications
   - Both
+- Global keyboard shortcut `Ctrl+Alt+A` cycles the playback output
+  - Works while the controller is hidden in the tray
+  - Always sets **Default and Communications together** (`Both`)
+  - Cycles saved playback devices when any are registered; otherwise cycles active playback devices
+  - Can be turned off with the `단축키로 출력 전환` checkbox
+  - The shortcut can be changed in `config.json` with `hotkey` (for example `"ctrl+alt+a"`)
 - Saved/preferred device system
 - First launch automatically shows all devices when no saved devices exist
 - `장비 등록` / `장비 스위칭` mode per tab
@@ -23,6 +29,7 @@ I frequently switch between multiple audio devices (headsets, earphones, speaker
 - In `장비 스위칭` mode:
   - The right column shows the current role
   - Double-click sets `Both`
+  - On the Playback tab, `Ctrl+Alt+A` also sets the next device as `Both`
 - System tray menu:
   - `Open Controller`
   - `Both`
@@ -49,6 +56,34 @@ py -m venv .venv
 pip install -r requirements.txt
 py main.py
 ```
+
+## Keyboard Shortcut
+
+The default shortcut is:
+
+```text
+Ctrl+Alt+A
+```
+
+Pressing it switches the audio **output** location. The selected playback device is applied as both:
+
+- Default playback device
+- Communications playback device
+
+That keeps Discord and other voice apps on the same output as Windows default playback.
+
+The shortcut is global, so it still works when the controller window is hidden. If saved playback devices exist, the shortcut cycles those devices in saved order. If none are saved, it cycles the currently active playback devices.
+
+Use the `단축키로 출력 전환` checkbox to enable or disable the shortcut. To use a different combination, edit `config.json`:
+
+```json
+{
+  "hotkey_enabled": true,
+  "hotkey": "ctrl+alt+a"
+}
+```
+
+Supported modifiers are `ctrl`, `alt`, `shift`, and `win`. The key can be a letter, digit, or `f1`–`f12`.
 
 ## Startup Behavior
 
@@ -116,6 +151,8 @@ Only use the second command if `SoundVolumeView.exe` exists in the project folde
 - `ui.py` - CustomTkinter/Tkinter UI and tray menu
 - `device_manager.py` - Windows audio device enumeration and switching
 - `config.py` - config, preferred-device persistence, and startup registration
+- `hotkey.py` - global keyboard shortcut registration
+- `output_cycle.py` - next playback device selection for the shortcut
 - `requirements.txt` - Python dependencies
 
 ## Local Files
