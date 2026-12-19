@@ -45,10 +45,40 @@ I frequently switch between multiple audio devices (headsets, earphones, speaker
 ## Requirements
 
 - Windows 10 or Windows 11
-- Python 3.10+
 - Audio devices supported by Windows Core Audio
 
-## Setup
+Python is not required for the normal install.
+
+## Install
+
+The default install does not use Python, `pip`, or a terminal.
+
+1. Open the [latest GitHub Release](https://github.com/bookmole511/change-default-audio/releases/latest).
+2. Download `WindowsAudioDeviceSwitcher-Setup.exe`.
+3. Double-click the installer and finish the setup wizard.
+4. Start **Windows Audio Device Switcher** from the Start Menu.
+
+The installer does not need administrator rights. It installs for the current user under:
+
+```text
+%LOCALAPPDATA%\WindowsAudioDeviceSwitcher
+```
+
+Windows SmartScreen may warn that the app is unsigned. Choose **More info**, then **Run anyway**.
+
+### Portable ZIP
+
+If you prefer not to run an installer:
+
+1. Download `WindowsAudioDeviceSwitcher-portable.zip` from the same release.
+2. Extract the ZIP to a folder you can write to.
+3. Double-click `WindowsAudioDeviceSwitcher.exe`.
+
+This repository does not currently have a published release. Until the first version tag is pushed, download the same installer and ZIP from the latest successful **Build Windows installer** GitHub Actions run, artifact name `WindowsAudioDeviceSwitcher-windows`.
+
+## Run From Source
+
+This path is optional and intended for development.
 
 ```powershell
 py -m venv .venv
@@ -56,6 +86,8 @@ py -m venv .venv
 pip install -r requirements.txt
 py main.py
 ```
+
+Python 3.10+ is required only for this source path.
 
 ## Keyboard Shortcut
 
@@ -118,32 +150,24 @@ The primary switching path uses `pycaw` and `comtypes`.
 To enable fallback switching:
 
 1. Download `SoundVolumeView.exe` from NirSoft.
-2. Place `SoundVolumeView.exe` next to `main.py` or the built `.exe`.
+2. Place `SoundVolumeView.exe` next to `main.py`, the portable `.exe`, or the installed `WindowsAudioDeviceSwitcher.exe`.
 3. Run the app normally.
 
 `SoundVolumeView.exe` is ignored by git because it is a third-party binary.
 
-## Build EXE
+## Build The Windows Installer
 
-Install PyInstaller:
-
-```powershell
-pip install pyinstaller
-```
-
-Build without SoundVolumeView:
+Maintainers can build the installer on Windows. Install [Inno Setup 6](https://jrsoftware.org/isinfo.php), then run:
 
 ```powershell
-pyinstaller --noconfirm --windowed --name "WindowsAudioDeviceSwitcher" main.py
+.\scripts\build_windows.ps1
 ```
 
-Optional build with SoundVolumeView bundled:
+That script installs the Python build dependencies, creates the no-Python executable, writes `dist\WindowsAudioDeviceSwitcher-portable.zip`, and builds `installer\Output\WindowsAudioDeviceSwitcher-Setup.exe`.
 
-```powershell
-pyinstaller --noconfirm --windowed --name "WindowsAudioDeviceSwitcher" --add-binary "SoundVolumeView.exe;." main.py
-```
+Pushing a version tag such as `v1.1.0` runs the same build in GitHub Actions and attaches both files to a GitHub Release.
 
-Only use the second command if `SoundVolumeView.exe` exists in the project folder.
+Optional: bundle `SoundVolumeView.exe` by placing it next to the built executable after the build.
 
 ## Files
 
@@ -153,6 +177,9 @@ Only use the second command if `SoundVolumeView.exe` exists in the project folde
 - `config.py` - config, preferred-device persistence, and startup registration
 - `hotkey.py` - global keyboard shortcut registration
 - `output_cycle.py` - next playback device selection for the shortcut
+- `WindowsAudioDeviceSwitcher.spec` - PyInstaller build for the no-Python executable
+- `installer/WindowsAudioDeviceSwitcher.iss` - double-click Windows installer
+- `scripts/build_windows.ps1` - Windows build script for the installer and portable ZIP
 - `requirements.txt` - Python dependencies
 
 ## Local Files
@@ -165,7 +192,7 @@ The following files are local runtime/build artifacts and are ignored by git:
 - `SoundVolumeView.exe`
 - `build/`
 - `dist/`
-- `*.spec`
+- `installer/Output/`
 
 ## License
 

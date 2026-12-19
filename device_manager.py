@@ -21,7 +21,15 @@ import comtypes
 from comtypes import CLSCTX_ALL, COMMETHOD, GUID, HRESULT, IUnknown
 from comtypes.client import CreateObject
 
-from config import AppConfig, is_preferred_device, preferred_devices, remove_preferred_device, upsert_preferred_device
+from config import (
+    APP_DIR,
+    AppConfig,
+    executable_dir,
+    is_preferred_device,
+    preferred_devices,
+    remove_preferred_device,
+    upsert_preferred_device,
+)
 from output_cycle import next_output_device
 
 try:
@@ -299,13 +307,28 @@ class AudioDeviceManager:
         LOGGER.info("SoundVolumeView set %s role %s", device.name, role)
 
     def _resolve_sound_volume_view_path(self) -> Path | None:
-        candidates = [
-            Path(self.sound_volume_view_path),
-            Path(__file__).resolve().parent / "SoundVolumeView.exe",
-        ]
+        configured = Path(self.sound_volume_view_path)
+        candidates = [configured]
+        if not configured.is_absolute():
+            candidates.extend(
+                [
+                    executable_dir() / configured,
+                    APP_DIR / configured,
+                    executable_dir() / "SoundVolumeView.exe",
+                    APP_DIR / "SoundVolumeView.exe",
+                ]
+            )
+        else:
+            candidates.append(executable_dir() / "SoundVolumeView.exe")
+
+        seen: set[Path] = set()
         for candidate in candidates:
-            if candidate.exists():
-                return candidate
+            resolved = candidate if candidate.is_absolute() else candidate.resolve()
+            if resolved in seen:
+                continue
+            seen.add(resolved)
+            if resolved.exists():
+                return resolved
         return None
 
     def _get_default_ids(self, kind: DeviceKind) -> dict[AudioRole, str | None]:
