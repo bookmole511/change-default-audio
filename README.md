@@ -44,7 +44,7 @@ That shortcut always sets the same device as both:
 - the Windows default playback device
 - the communications playback device used by apps such as Discord
 
-The shortcut works even if the window is closed to the tray.
+The shortcut works even if the window is closed to the tray. After each switch, a short notification appears at the bottom-right of the screen with the new device name, then disappears on its own.
 
 To choose which devices the shortcut cycles through:
 
