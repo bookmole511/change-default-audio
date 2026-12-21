@@ -1,5 +1,5 @@
 #define MyAppName "Windows Audio Device Switcher"
-#define MyAppVersion "1.1.0"
+#define MyAppVersion "1.2.0"
 #define MyAppPublisher "Jaeseok Park"
 #define MyAppExeName "WindowsAudioDeviceSwitcher.exe"
 

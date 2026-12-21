@@ -8,8 +8,8 @@ Python is not required.
 
 Open the [Releases page](https://github.com/bookmole511/change-default-audio/releases) and choose one of these files:
 
-- [WindowsAudioDeviceSwitcher-Setup.exe](https://github.com/bookmole511/change-default-audio/releases/download/v1.1.0/WindowsAudioDeviceSwitcher-Setup.exe) — recommended installer
-- [WindowsAudioDeviceSwitcher-portable.zip](https://github.com/bookmole511/change-default-audio/releases/download/v1.1.0/WindowsAudioDeviceSwitcher-portable.zip) — no installer
+- [WindowsAudioDeviceSwitcher-Setup.exe](https://github.com/bookmole511/change-default-audio/releases/download/v1.2.0/WindowsAudioDeviceSwitcher-Setup.exe) — recommended installer
+- [WindowsAudioDeviceSwitcher-portable.zip](https://github.com/bookmole511/change-default-audio/releases/download/v1.2.0/WindowsAudioDeviceSwitcher-portable.zip) — no installer
 
 Needs Windows 10 or Windows 11.
 
@@ -20,6 +20,8 @@ Windows SmartScreen may say the app is unrecognized because it is unsigned. Clic
 1. Download `WindowsAudioDeviceSwitcher-Setup.exe`.
 2. Double-click the file and finish the setup wizard.
 3. Open **Windows Audio Device Switcher** from the Start Menu.
+
+If version 1.1.0 is already installed, run the new Setup.exe to upgrade that install in place.
 
 Administrator rights are not required. The app installs for the current user in:
 
