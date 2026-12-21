@@ -34,6 +34,7 @@ from config import (
 )
 from device_manager import AudioDevice, AudioDeviceManager, DeviceKind
 from hotkey import GlobalHotkey, format_hotkey
+from toast import ToastNotifier
 
 
 LOGGER = logging.getLogger(__name__)
@@ -94,6 +95,7 @@ class AudioSwitcherApp:
         self.missing_warned: set[str] = set()
         self.tray_icon: pystray.Icon | None = None if pystray else None
         self.global_hotkey: GlobalHotkey | None = None
+        self.toast: ToastNotifier | None = None
 
         if ctk:
             ctk.set_appearance_mode("dark")
@@ -108,6 +110,7 @@ class AudioSwitcherApp:
         self.root.protocol("WM_DELETE_WINDOW", self.hide_controller)
         if self.start_minimized:
             self.root.withdraw()
+        self.toast = ToastNotifier(self.root)
 
         self.normal_font = tkfont.Font(family="Segoe UI", size=11)
         self.bold_font = tkfont.Font(family="Segoe UI", size=11, weight="bold")
@@ -546,6 +549,8 @@ class AudioSwitcherApp:
             device = self.manager.cycle_playback_output()
             self.refresh(DeviceKind.PLAYBACK)
             self._set_status(f"출력 전환: {device.name} (Default + Communications)")
+            if self.toast is not None:
+                self.toast.show_device(device.name)
         except Exception as exc:
             LOGGER.exception("Failed to cycle playback output")
             self._set_status(f"오류: {exc}")
@@ -700,6 +705,9 @@ class AudioSwitcherApp:
         self._set_status("컨트롤러 창이 숨겨졌습니다. 트레이에서 다시 열 수 있습니다.")
 
     def exit_application(self) -> None:
+        if self.toast is not None:
+            self.toast.close()
+            self.toast = None
         self._stop_hotkey()
         self.ipc_running = False
         if self.ipc_socket is not None:

@@ -8,8 +8,8 @@ Python is not required.
 
 Open the [Releases page](https://github.com/bookmole511/change-default-audio/releases) and choose one of these files:
 
-- [WindowsAudioDeviceSwitcher-Setup.exe](https://github.com/bookmole511/change-default-audio/releases/download/v1.1.0/WindowsAudioDeviceSwitcher-Setup.exe) — recommended installer
-- [WindowsAudioDeviceSwitcher-portable.zip](https://github.com/bookmole511/change-default-audio/releases/download/v1.1.0/WindowsAudioDeviceSwitcher-portable.zip) — no installer
+- [WindowsAudioDeviceSwitcher-Setup.exe](https://github.com/bookmole511/change-default-audio/releases/download/v1.2.0/WindowsAudioDeviceSwitcher-Setup.exe) — recommended installer
+- [WindowsAudioDeviceSwitcher-portable.zip](https://github.com/bookmole511/change-default-audio/releases/download/v1.2.0/WindowsAudioDeviceSwitcher-portable.zip) — no installer
 
 Needs Windows 10 or Windows 11.
 
@@ -20,6 +20,8 @@ Windows SmartScreen may say the app is unrecognized because it is unsigned. Clic
 1. Download `WindowsAudioDeviceSwitcher-Setup.exe`.
 2. Double-click the file and finish the setup wizard.
 3. Open **Windows Audio Device Switcher** from the Start Menu.
+
+If version 1.1.0 is already installed, run the new Setup.exe to upgrade that install in place.
 
 Administrator rights are not required. The app installs for the current user in:
 
@@ -44,7 +46,7 @@ That shortcut always sets the same device as both:
 - the Windows default playback device
 - the communications playback device used by apps such as Discord
 
-The shortcut works even if the window is closed to the tray.
+The shortcut works even if the window is closed to the tray. After each switch, a short notification appears at the bottom-right of the screen with the new device name, then disappears on its own.
 
 To choose which devices the shortcut cycles through:
 
